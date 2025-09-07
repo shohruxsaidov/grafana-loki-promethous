@@ -1,0 +1,43 @@
+services:
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - loki
+      - tempo
+
+  loki:
+    image: grafana/loki:3.5
+    container_name: loki
+    ports:
+      - "3100:3100"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+  pusher:
+    image: prom/pushgateway
+    container_name: pushgateway
+    ports:
+      - "9091:9091"
+  tempo:
+    image: grafana/tempo
+    container_name: tempo
+    command: -config.file=/etc/tempo/config.yml
+    volumes:
+      - ./tempo-config.yaml:/etc/tempo/config.yml:ro
+    ports:
+      - "3200:3200" # Tempo API
+      - "4317:4317" # OTLP gRPC (for OpenTelemetry SDK)
+      - "4318:4318" # OTLP HTTP
