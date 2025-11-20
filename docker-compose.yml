@@ -10,6 +10,8 @@ services:
     depends_on:
       - loki
       - tempo
+    volumes:
+      - ./grafana-data:/var/lib/grafana
 
   loki:
     image: grafana/loki:3.5
@@ -36,8 +38,10 @@ services:
     container_name: tempo
     command: -config.file=/etc/tempo/config.yml
     volumes:
-      - ./tempo-config.yaml:/etc/tempo/config.yml:ro
+      - ./tempo-config.yml:/etc/tempo/config.yml:ro
     ports:
       - "3200:3200" # Tempo API
       - "4317:4317" # OTLP gRPC (for OpenTelemetry SDK)
       - "4318:4318" # OTLP HTTP
+
+
